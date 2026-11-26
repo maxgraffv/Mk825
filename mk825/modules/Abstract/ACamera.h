@@ -13,7 +13,7 @@ class ACamera
     
     protected:
         
-        std::unique_ptr<Frame> _frame;
+        std::unique_ptr<mk825::Frame> _frame;
         std::mutex _frame_mutex;
         std::atomic<bool> _streaming = {false};
 
@@ -21,7 +21,7 @@ class ACamera
     public:
         ACamera( int w, int h, int c )
         : _resolution_width(w), _resolution_height(h), 
-        _frame(std::make_unique<Frame>(w, h, c))
+        _frame(std::make_unique<mk825::Frame>(w, h, c))
         {
 
         }
@@ -37,7 +37,7 @@ class ACamera
 
         virtual void stop() = 0;
 
-        Frame getFrame()
+        mk825::Frame getFrame()
         {
             std::lock_guard<std::mutex> lock(_frame_mutex);
             return _frame->clone();

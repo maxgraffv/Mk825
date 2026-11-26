@@ -4,6 +4,9 @@
 #include <memory>
 #include <cstring>
 
+namespace mk825
+{
+
 class Frame
 {
     private:
@@ -37,5 +40,12 @@ class Frame
             return copy;
         }
 
-
+        void resize(int new_w, int new_h)
+        {
+            /*
+                Via BOX FILTER
+            */
+        }
 };
+
+}
