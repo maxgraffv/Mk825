@@ -4,7 +4,7 @@
 #include <iostream>
 #include <thread>
 
-//namespace mk = mk825;
+namespace mk = mk825;
 
 int main()
 {
@@ -14,7 +14,7 @@ int main()
 
     std::this_thread::sleep_for(std::chrono::milliseconds(300));
 
-    Frame frame = cam.getFrame();
+    mk::Frame frame = cam.getFrame();
     std::cout << frame.width() << "x" << frame.height()
               << ", first pixel BGR: " << int(frame.get(0)) << " "
               << int(frame.get(1)) << " " << int(frame.get(2)) << "\n";
