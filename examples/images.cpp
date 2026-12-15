@@ -8,13 +8,17 @@ namespace mk = mk825;
 int main()
 {
     mk::ImageLoader loader;
-    std::string path = std::getenv("HOME");
-    path += "/Desktop/Mk825/assets/cnn";
-    path += "/test/testamr.jpg";
+    std::string basepath = std::getenv("HOME");
+    basepath += "/Desktop/Mk825";
 
-    mk::Frame img = loader.loadOne(path);
-    //mk::Dataset train_ds = loader.loadAll(path + "/train");
-    //mk::Dataset test_ds = loader.loadAll(path + "/test");
+    std::string testimg = basepath;
+    testimg += "/assets/cnn/test/testamr.jpg";
+
+    mk::Frame img = loader.loadOne(testimg);
+    //mk::Dataset train_ds = loader.fetchAll(path + "/train");
+    std::string testpath = basepath;
+    testpath += "/assets/cnn/test";
+    mk::Dataset test_ds = loader.fetchAll(testpath);
 
     mk::Window w;
     w.show(img);
@@ -23,4 +27,3 @@ int main()
 
     return 0;
 }
-
