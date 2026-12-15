@@ -1,4 +1,5 @@
 import torch
+from torchvision import datasets, transforms
 
 # t1 = torch.Tensor
 t1 = torch.randn(8, 8, 3, 12, dtype=torch.float32, device="mps", requires_grad=False)
@@ -12,3 +13,10 @@ tret = t1 @ t2.transpose(-2, -1)
 print(t1)
 print(t2)
 print(tret)
+
+ds = datasets.CIFAR10(root="data", train=True, 
+                      download=True, transform=transforms.ToTensor())
+dataloader = torch.utils.data.DataLoader(ds, batch_size=8, shuffle=True)
+
+images, labels = next(iter(dataloader))
+print(images.shape, labels)     # [8, 3, 32, 32], 8 class indices
