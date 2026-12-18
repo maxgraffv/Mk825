@@ -4,6 +4,7 @@
 #include <stdexcept>
 #include <memory>
 #include <iostream>
+#include <algorithm>
 
 namespace mk825
 {
@@ -46,7 +47,7 @@ public:
 
     void fill(T value)
     {
-
+        std::fill(_data_sha_ptr->begin(), _data_sha_ptr->end(), value);
     }
 
     void flatten()
