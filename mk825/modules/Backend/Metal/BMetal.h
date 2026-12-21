@@ -1,3 +1,4 @@
+#if defined(__APPLE__)
 #define NS_PRIVATE_IMPLEMENTATION
 #define MTL_PRIVATE_IMPLEMENTATION
 #include <Foundation/Foundation.hpp>
@@ -264,3 +265,4 @@ class BMetal : public mk825::ABackend
 };
 
 } // -- namespace mk825
+#endif
