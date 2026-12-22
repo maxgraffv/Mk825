@@ -1,5 +1,8 @@
 #pragma once
 
+// AVFoundation camera, available only on Apple platforms
+#if defined(__APPLE__)
+
 #include "Abstract/ACamera.h"
 
 class BuiltInCamera : public ACamera
@@ -17,3 +20,5 @@ class BuiltInCamera : public ACamera
 
         void stop() override;
 };
+
+#endif // __APPLE__

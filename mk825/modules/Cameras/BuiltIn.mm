@@ -1,3 +1,6 @@
+// AVFoundation camera, available only on Apple platforms
+#if defined(__APPLE__)
+
 #import <AVFoundation/AVFoundation.h>
 #include "BuiltIn.h"
 
@@ -119,3 +122,5 @@ void BuiltInCamera::stop()
     }
     _streaming = false;
 }
+
+#endif // __APPLE__
