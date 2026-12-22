@@ -2,6 +2,7 @@
 
 #include <string>
 #include <vector>
+#include <stdexcept>
 #include "Backend/Metal/BMetal.h"
 #include "Backend/Cuda/BCuda.h"
 
@@ -21,10 +22,11 @@ namespace mk825
             AllDevsEnum _currentDev = AllDevsEnum::CPU;
             std::vector<AllDevsEnum> _available_devs = {AllDevsEnum::CPU};
 
+            // ABackend _backend;
+
             bool _b_cuda_available() const 
             {
-                //mk825::ABackend::isAvailable();
-                return true;
+                return MK825_HAS_CUDA;
             }
 
             bool _b_metal_available() const
@@ -55,7 +57,15 @@ namespace mk825
                     case AllDevsEnum::CPU: return "cpu";
                     case AllDevsEnum::CUDA: return "cuda";
                     case AllDevsEnum::METAL: return "metal";
+                    default: std::throw std::invalid_argument("Device.h toString: unsupported conversion");
+
                 }
+            }
+
+            void list_devices()
+            {
+                for(auto e : this->devlist() )
+                    std::cout << toString(e) << std::endl;
             }
 
 

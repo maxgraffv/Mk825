@@ -6,6 +6,7 @@
 
 
 int _ker();
+int _cuda_devcount();
 
 namespace mk825{
 class BCuda : public mk825::ABackend

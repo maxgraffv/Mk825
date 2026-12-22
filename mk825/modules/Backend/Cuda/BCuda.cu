@@ -28,14 +28,10 @@ int _ker()
     return n;
 }
 
-bool _b_cuda_available()
+int _cuda_devcount()
 {
-#if defined(MK825_HAS_CUDA)
     int count = 0;
     return cudaGetDeviceCount(&count) == cudaSuccess && count > 0;
-#else
-    return false;   // zbudowane bez CUDA
-#endif
 }
 
 #endif
