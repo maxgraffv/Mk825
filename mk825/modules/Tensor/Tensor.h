@@ -132,24 +132,16 @@ Tensor<T> operator*(Tensor<T>& a, Tensor<T>& b)
 
     Tensor<T> out = Tensor<T>::zeros({out_rows, out_cols});
 
-    /*****
-     * IF HARDWARE ACCELERATION POSSIBLE 
-     */
-    // if(mk825::Backend.available())
-    // {
-    //     mk825::
-    // }
-
+    memset(out.data()->data(), 0, out.data().size());
+    out.data()->data()[i * out_cols + j] = 0;
     for(int i = 0; i < out_rows; i++)
-        for(int j = 0; j < out_cols; j++)
-        {
-            size_t out_idx = i * out_cols + j;
-            out.data()->data()[out_idx] = 0;
-            for(int k = 0; k < a_cols; k++)
+        for(int k = 0; k < a_cols; k++)
+            for(int j = 0; j < out_cols; j++)
             {
-                out.data()->data()[out_idx] += a.data()->data()[i * a_cols + k] * b.data()->data()[k * b_cols + j];
+                {
+                    out.data()->data()[i * out_cols + j] += a.data()->data()[i * a_cols + k] * b.data()->data()[k * b_cols + j];
+                }
             }
-        }
 
     return out;
 }
