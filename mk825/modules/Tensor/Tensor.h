@@ -66,33 +66,34 @@ public:
             std::cout << +e << " ";
     }
 
-    static Tensor<T> toTensor( const std::vector<std::vector<T>>& v, const std::vector<size_t>& sh )
+    static Tensor<T> toTensor( const std::vector<T>& v, const std::vector<size_t>& sh )
     {
         Tensor<T> t(sh);
-        std::vector<T>& data = *t._data_sha_ptr;
 
-        size_t count = 0;
-        for ( const auto& row : v )
-            count += row.size();
-
-        if ( count != t._length )
+        if ( v.size() != t._length )
             throw std::invalid_argument("toTensor: number of values does not match shape");
 
-        size_t k = 0;
-        for ( const auto& row : v )
-            for ( const T& x : row )
-                data[k++] = x;
+        std::copy(v.begin(), v.end(), t._data_sha_ptr->begin());
+
+        return t;
+    }
+
+    static Tensor<T> nums( const std::vector<size_t>& sh, T e )
+    {
+        Tensor<T> t = Tensor<T>(sh);
+        t.fill(static_cast<T>(e));
 
         return t;
     }
 
     static Tensor<T> zeros( const std::vector<size_t>& sh )
     {
-        Tensor<T> t = Tensor<T>(sh);
-        t.fill(static_cast<T>(0));
-        
+        return Tensor<T>::nums(sh, 0);
+    }
 
-        return t;
+    static Tensor<T> ones( const std::vector<size_t>& sh )
+    {
+        return Tensor<T>::nums(sh, 1);
     }
 
     inline size_t ndim() const
