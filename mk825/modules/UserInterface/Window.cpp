@@ -25,6 +25,14 @@ namespace
 
 constexpr size_t kDefaultPixelBytes = 1920 * 1080 * 3;
 
+#if defined(__APPLE__)
+// macOS: SIGPIPE is disabled per socket with SO_NOSIGPIPE (see spawn())
+constexpr int kSendFlags = 0;
+#else
+// Linux: no SO_NOSIGPIPE, SIGPIPE is disabled per call instead
+constexpr int kSendFlags = MSG_NOSIGNAL;
+#endif
+
 [[noreturn]] void fail(const char* what)
 {
     throw std::runtime_error(std::string("Window: ") + what + ": " + std::strerror(errno));
@@ -69,7 +77,7 @@ void Window::reload()
         return;
     // Non-blocking: if the viewer has not read earlier messages yet, it will pick up this frame anyway
     const char msg = 'r';
-    send(_sock, &msg, 1, 0);
+    send(_sock, &msg, 1, kSendFlags);
 }
 
 void Window::reloadWith(const Frame& frame)
@@ -145,24 +153,37 @@ void Window::write(const Frame& frame)
 void Window::spawn()
 {
     int sv[2];
+#if defined(__APPLE__)
     if (socketpair(AF_UNIX, SOCK_STREAM, 0, sv) < 0)
         fail("socketpair");
 
     const int on = 1;
     setsockopt(sv[0], SOL_SOCKET, SO_NOSIGPIPE, &on, sizeof(on));
+#else
+    // No POSIX_SPAWN_CLOEXEC_DEFAULT on Linux, so the parent's ends must be close-on-exec.
+    // Otherwise the viewer inherits sv[0], never sees EOF and terminate() hangs in waitpid().
+    if (socketpair(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0, sv) < 0)
+        fail("socketpair");
+#endif
     fcntl(sv[0], F_SETFL, O_NONBLOCK);
 
-    // Viewer gets only stdin (socket), stdout, stderr and fd 3 (shared memory)
+    // Viewer gets only stdin (socket), stdout, stderr and fd 3 (shared memory).
+    // dup2 clears close-on-exec on the target, so fds 0 and 3 survive exec on both systems.
     posix_spawn_file_actions_t actions;
     posix_spawn_file_actions_init(&actions);
     posix_spawn_file_actions_adddup2(&actions, sv[1], 0);
+#if defined(__APPLE__)
     posix_spawn_file_actions_addinherit_np(&actions, 1);
     posix_spawn_file_actions_addinherit_np(&actions, 2);
+#endif
+    // On Linux stdout and stderr are inherited by default
     posix_spawn_file_actions_adddup2(&actions, _shm_fd, 3);
 
     posix_spawnattr_t attr;
     posix_spawnattr_init(&attr);
+#if defined(__APPLE__)
     posix_spawnattr_setflags(&attr, POSIX_SPAWN_CLOEXEC_DEFAULT);
+#endif
 
     std::string size = std::to_string(_shm_size);
     char* argv[] = {const_cast<char*>(MK825_VIEWER_PATH), size.data(), nullptr};
