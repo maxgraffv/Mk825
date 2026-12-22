@@ -21,18 +21,29 @@ FetchContent_Declare(
 FetchCOntent_MakeAvailable(stb)
 
 #############
-#   CUDA
+#   Backends
 #############
+# CUDA_AVAILABLE / METAL_AVAILABLE are always defined as true or false:
+# they say whether the backend code is compiled in. Whether a GPU is actually
+# present is checked at runtime with BCuda::isAvailable() / BMetal::isAvailable().
 include(CheckLanguage)
 check_language(CUDA)
 
+set(MK825_CUDA false)
 if(CMAKE_CUDA_COMPILER)
     set(CMAKE_CUDA_ARCHITECTURES native)
     set(CMAKE_CUDA_STANDARD 20)
     enable_language(CUDA)
     find_package(CUDAToolkit REQUIRED)
+    set(MK825_CUDA true)
 endif()
 
+set(MK825_METAL false)
+if(APPLE)
+    set(MK825_METAL true)
+endif()
+
+message(STATUS "mk825: CUDA_AVAILABLE=${MK825_CUDA}, METAL_AVAILABLE=${MK825_METAL}")
 
 
 add_library(mk825 STATIC
@@ -40,25 +51,36 @@ add_library(mk825 STATIC
     mk825/modules/UserInterface/Window.cpp
 )
 
-if(CMAKE_CUDA_COMPILER)
-    target_sources(mk825 PRIVATE mk825/modules/Backend/Cuda/BCuda.cu)
-    target_link_libraries(mk825 PUBLIC CUDA::cudart)
-    target_compile_definitions(mk825 PUBLIC MK825_HAS_CUDA)
-    message(STATUS "CUDA found: ${CMAKE_CUDA_COMPILER_VERSION}")
-endif()
-
-
-
-
 target_include_directories(mk825
     PUBLIC mk825 mk825/modules
     PUBLIC ${stb_SOURCE_DIR}
 )
 
-if(APPLE)
-    # Apple-only modules: AVFoundation camera and Metal backend
-    target_sources(mk825 PRIVATE mk825/modules/Cameras/BuiltIn.mm)
+target_compile_definitions(mk825 PUBLIC
+    CUDA_AVAILABLE=${MK825_CUDA}
+    METAL_AVAILABLE=${MK825_METAL}
+)
 
+if(MK825_CUDA)
+    target_sources(mk825 PRIVATE mk825/modules/Backend/Cuda/BCuda.cu)
+    # Static runtime: the program starts without CUDA libraries installed;
+    # the driver is loaded at runtime and its absence is just an error code
+    target_link_libraries(mk825 PUBLIC CUDA::cudart_static)
+endif()
+
+if(APPLE)
+    # AVFoundation camera
+    target_sources(mk825 PRIVATE mk825/modules/Cameras/BuiltIn.mm)
+    target_compile_options(mk825 PRIVATE $<$<COMPILE_LANGUAGE:OBJCXX>:-fobjc-arc>)
+    target_link_libraries(mk825 PUBLIC
+        "-framework AVFoundation"
+        "-framework CoreMedia"
+        "-framework CoreVideo"
+        "-framework Foundation"
+    )
+endif()
+
+if(MK825_METAL)
     # metal-cpp is header-only, not shipped with the SDK
     set(METAL_CPP_DIR "$ENV{HOME}/Metal/metal-cpp" CACHE PATH "Path to metal-cpp headers")
     if(NOT EXISTS "${METAL_CPP_DIR}/Metal/Metal.hpp")
@@ -66,11 +88,7 @@ if(APPLE)
     endif()
     target_include_directories(mk825 PUBLIC ${METAL_CPP_DIR})
 
-    target_compile_options(mk825 PRIVATE $<$<COMPILE_LANGUAGE:OBJCXX>:-fobjc-arc>)
     target_link_libraries(mk825 PUBLIC
-        "-framework AVFoundation"
-        "-framework CoreMedia"
-        "-framework CoreVideo"
         "-framework Foundation"
         "-framework Metal"
         "-framework QuartzCore"

@@ -1,4 +1,7 @@
-#if defined(__APPLE__)
+#pragma once
+
+// Metal backend, compiled in only on Apple platforms (METAL_AVAILABLE comes from CMake)
+#if METAL_AVAILABLE
 #define NS_PRIVATE_IMPLEMENTATION
 #define MTL_PRIVATE_IMPLEMENTATION
 #include <Foundation/Foundation.hpp>
@@ -10,6 +13,7 @@
 #include "Tensor/Tensor.h"
 #include <algorithm>
 #include <exception>
+#include <stdexcept>
 #include <iostream>
 
 static const char* kSource = R"(
@@ -75,8 +79,24 @@ class BMetal : public mk825::ABackend
 
 
     public:
+        // Runtime check: a Metal device exists (it may not, e.g. in a macOS VM or CI)
+        static bool isAvailable()
+        {
+            MTL::Device* d = MTL::CreateSystemDefaultDevice();
+            if ( !d )
+                return false;
+            d->release();
+            return true;
+        }
+
         BMetal() : ABackend("Metal")
         {
+            if ( !device ) {
+                // The destructor does not run when the constructor throws
+                pool->release();
+                throw std::runtime_error("BMetal: no Metal device available");
+            }
+
             lib = device->newLibrary(
                 NS::String::string(kSource, NS::UTF8StringEncoding), nullptr, &error
             );
@@ -259,10 +279,12 @@ class BMetal : public mk825::ABackend
 
         ~BMetal()
         {
-            lib->release(); device->release();
+            if ( lib ) lib->release();
+            device->release();
             pool->release();
         }
 };
 
 } // -- namespace mk825
-#endif
+
+#endif // METAL_AVAILABLE

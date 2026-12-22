@@ -24,15 +24,23 @@ namespace mk825
 
             // ABackend _backend;
 
-            bool _b_cuda_available() const 
+            // Compiled in (CMake) and present on this machine (runtime)
+            bool _b_cuda_available() const
             {
-                return MK825_HAS_CUDA;
+#if CUDA_AVAILABLE
+                return BCuda::isAvailable();
+#else
+                return false;
+#endif
             }
 
             bool _b_metal_available() const
             {
-                //mk825::BMetal::isAvailable();
-                return true;
+#if METAL_AVAILABLE
+                return BMetal::isAvailable();
+#else
+                return false;
+#endif
             }
 
         public:
@@ -57,9 +65,8 @@ namespace mk825
                     case AllDevsEnum::CPU: return "cpu";
                     case AllDevsEnum::CUDA: return "cuda";
                     case AllDevsEnum::METAL: return "metal";
-                    default: std::throw std::invalid_argument("Device.h toString: unsupported conversion");
-
                 }
+                throw std::invalid_argument("Device.h toString: unsupported conversion");
             }
 
             void list_devices()

@@ -1,4 +1,4 @@
-#if defined(MK825_HAS_CUDA)
+#if CUDA_AVAILABLE
 #include <cuda_runtime.h>
 
 
@@ -28,10 +28,16 @@ int _ker()
     return n;
 }
 
-int _cuda_devcount()
+namespace mk825
+{
+
+bool cudaIsAvailable()
 {
     int count = 0;
+    // No driver -> cudaErrorInsufficientDriver, no NVIDIA GPU -> cudaErrorNoDevice
     return cudaGetDeviceCount(&count) == cudaSuccess && count > 0;
 }
 
-#endif
+} // -- namespace mk825
+
+#endif // CUDA_AVAILABLE
