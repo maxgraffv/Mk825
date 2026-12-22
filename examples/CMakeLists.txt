@@ -7,16 +7,18 @@ target_link_libraries(matmul_ex PRIVATE mk825)
 add_executable(device_ex device.cpp)
 target_link_libraries(device_ex PRIVATE mk825)
 
-if(CMAKE_CUDA_COMPILER)
+if(MK825_CUDA)
     add_executable(cuda_ex cuda.cpp)
     target_link_libraries(cuda_ex PRIVATE mk825)
 endif()
 
 if(APPLE)
-    # Need the AVFoundation camera and the Metal backend
+    # Needs the AVFoundation camera
     add_executable(builtin_ex builtin.cpp)
     target_link_libraries(builtin_ex PRIVATE mk825)
+endif()
 
+if(MK825_METAL)
     add_executable(metal_ex metal.cpp)
     target_link_libraries(metal_ex PRIVATE mk825)
 endif()
