@@ -13,8 +13,8 @@ int main()
     mk::Tensor<uint8_t> t1 = mk::Tensor<uint8_t>::zeros( {2, 2} );
     mk::Tensor<uint8_t> t2 = mk::Tensor<uint8_t>::zeros( {2, 2} );
 
-    t1 = mk::Tensor<uint8_t>::toTensor( {{1, 2}, {1, 6}}, {2, 2} );
-    t2 = mk::Tensor<uint8_t>::toTensor( {{5, 1}, {0, 3}}, {2, 2} );
+    t1 = mk::Tensor<uint8_t>::toTensor( {1, 2, 1, 6}, {2, 2} );
+    t2 = mk::Tensor<uint8_t>::toTensor( {5, 1, 0, 3}, {2, 2} );
 
     
 
